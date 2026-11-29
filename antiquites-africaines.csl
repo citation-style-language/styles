@@ -42,6 +42,12 @@
                    Pour Chr., Th., Ph., etc., saisir directement « Chr. » comme prénom.
     - Revue      : le champ « Abrév. de revue » (container-title-short) remplace
                    le titre complet de la revue s'il est rempli : RA, AntAfr…
+                   Le numéro de livraison suit sans virgule : AntAfr 62 ; avec un
+                   volume, il est séparé du volume par une virgule : Clio 61, 1.
+    - Collection : pour un titre abrégé, ajouter dans Extra la ligne
+                   collection-title-short: CÉFR
+                   → Rome (CÉFR 92) au lieu du titre développé de la collection
+                   (pris en compte si la ligne est absente : titre complet).
     - Volume collectif cité par titre abrégé : ouvrage sans auteur avec un
                    « Titre abrégé » (ex. « Naissance », « Puissance (La) »).
     - Chapitre renvoyant à ce volume : dans le champ Extra du chapitre,
@@ -121,10 +127,10 @@
 -->
 <style xmlns="http://purl.org/net/xbiblio/csl" class="note" version="1.0" demote-non-dropping-particle="display-and-sort">
   <info>
-    <title>Antiquités africaines v2 2026 numérique</title>
+    <title>Antiquités africaines 2026 numérique</title>
     <title-short>AntAfr numérique</title-short>
-    <id>http://www.zotero.org/styles/antiquites-africainesV22026-numerique</id>
-    <link href="http://www.zotero.org/styles/antiquites-africainesV22026-numerique" rel="self"/>
+    <id>http://www.zotero.org/styles/antiquites-africaines</id>
+    <link href="http://www.zotero.org/styles/antiquites-africaines" rel="self"/>
     <link href="http://www.zotero.org/styles/invisu" rel="template"/>
     <link href="https://journals.openedition.org/antafr/340" rel="documentation"/>
     <author>
@@ -139,7 +145,7 @@
     <summary>Style conçu pour la revue Antiquités africaines. Histoire et archéologie de l’Afrique
       du Nord, de la protohistoire à la conquête arabe &#8211; History and archaeology of North
       Africa, from protohistory to the Arab conquests. Centre Camille Jullian, CNRS</summary>
-    <updated>2026-11-08T11:00:00+01:00</updated>
+    <updated>2026-11-11T12:30:00+01:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <!-- ======================================================================
@@ -826,7 +832,7 @@
           <group>
             <text variable="publisher-place"/>
             <group prefix=" (" suffix=")">
-              <text variable="collection-title"/>
+              <text variable="collection-title" form="short"/>
               <text variable="collection-number" prefix=" "/>
             </group>
           </group>
@@ -841,7 +847,8 @@
             <text variable="title" text-case="capitalize-first" quotes="true" font-style="normal"/>
             <text macro="contributor"/>
           </group>
-          <!-- Revue (abrégée si possible) suivie du volume sans virgule : RA 74 -->
+          <!-- Revue (abrégée si possible) suivie, sans virgule, du volume (RA 74)
+               ou, à défaut de volume, du numéro de livraison (AntAfr 62) -->
           <group delimiter=" ">
             <choose>
               <if variable="container-title-short">
@@ -851,9 +858,21 @@
                 <text variable="container-title" font-style="italic"/>
               </else>
             </choose>
-            <text variable="volume"/>
+            <choose>
+              <if variable="volume">
+                <text variable="volume"/>
+              </if>
+              <else>
+                <text variable="issue"/>
+              </else>
+            </choose>
           </group>
-          <text variable="issue"/>
+          <!-- Volume et livraison : Clio 61, 1 -->
+          <choose>
+            <if variable="volume">
+              <text variable="issue"/>
+            </if>
+          </choose>
         </group>
       </else-if>
       <!-- Thèse : Titre, thèse de doctorat en …, Université …, 2 vol. -->
@@ -1136,15 +1155,20 @@
       </else-if>
     </choose>
   </macro>
-  <!-- Collection entre parenthèses, après le lieu : Rome (CEFR 92) -->
+  <!-- Collection entre parenthèses, après le lieu : Rome (CÉFR 92)
+       form="short" : titre abrégé de la collection (Extra « collection-title-short: CÉFR »)
+       s'il existe, sinon titre complet. Numéro de collection sans virgule. -->
   <macro name="collection">
     <choose>
       <if type="article-journal">
-        <text variable="collection-title" font-style="italic" prefix=", "/>
+        <group delimiter=" " prefix=", ">
+          <text variable="collection-title" form="short" font-style="italic"/>
+          <text variable="collection-number"/>
+        </group>
       </if>
       <else>
         <group prefix=" (" suffix=")">
-          <text variable="collection-title"/>
+          <text variable="collection-title" form="short"/>
           <text variable="collection-number" prefix=" "/>
         </group>
       </else>
