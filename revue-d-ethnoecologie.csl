@@ -31,6 +31,11 @@
         <single>dir.</single>
         <multiple>dirs</multiple>
       </term>
+      <term name="in">In</term>
+      <term name="page" form="short">
+        <single>p.</single>
+        <multiple>p.</multiple>
+      </term>
       <term name="accessed">consulté le</term>
       <term name="no date" form="short">s. d.</term>
       <term name="et-al">et al.</term>
@@ -42,6 +47,11 @@
         <single>ed.</single>
         <multiple>eds.</multiple>
       </term>
+      <term name="in">In</term>
+      <term name="page" form="short">
+        <single>p.</single>
+        <multiple>p.</multiple>
+      </term>
       <term name="accessed">accessed</term>
       <term name="no date" form="short">n.d.</term>
       <term name="et-al">et al.</term>
@@ -52,6 +62,11 @@
       <term name="editor" form="short">
         <single>ed.</single>
         <multiple>eds.</multiple>
+      </term>
+      <term name="in">In</term>
+      <term name="page" form="short">
+        <single>p.</single>
+        <multiple>p.</multiple>
       </term>
       <term name="accessed">consultado el</term>
       <term name="no date" form="short">s. f.</term>
@@ -152,7 +167,14 @@
       <if variable="collection-title">
         <group prefix=" (" suffix=")">
           <text variable="collection-title"/>
-          <text variable="collection-number" prefix=", vol. "/>
+          <choose>
+            <if variable="collection-number">
+              <group delimiter=" " prefix=", ">
+                <text term="volume" form="short"/>
+                <text variable="collection-number"/>
+              </group>
+            </if>
+          </choose>
         </group>
       </if>
     </choose>
@@ -164,7 +186,10 @@
     </group>
   </macro>
   <macro name="total-pages">
-    <text variable="number-of-pages" suffix=" p"/>
+    <group delimiter=" ">
+      <text variable="number-of-pages"/>
+      <label variable="number-of-pages" form="short" plural="never" strip-periods="true"/>
+    </group>
   </macro>
   <macro name="article-details">
     <group>
@@ -189,7 +214,7 @@
         <if variable="editor">
           <group delimiter=", ">
             <group delimiter=" ">
-              <text value="In"/>
+              <text term="in" text-case="capitalize-first"/>
               <text macro="chapter-editors"/>
             </group>
             <text variable="container-title" font-style="italic"/>
@@ -198,7 +223,10 @@
         </if>
         <else>
           <group delimiter=", ">
-            <text variable="container-title" font-style="italic" prefix="In "/>
+            <group delimiter=" ">
+              <text term="in" text-case="capitalize-first"/>
+              <text variable="container-title" font-style="italic"/>
+            </group>
             <text macro="publication"/>
           </group>
         </else>
@@ -278,6 +306,18 @@
       </group>
     </layout>
   </citation>
+  <macro name="bibliography-core">
+    <group delimiter=" &#8212; ">
+      <group delimiter=" ">
+        <text macro="bib-authors"/>
+        <text macro="year"/>
+      </group>
+      <group delimiter=". ">
+        <text macro="title"/>
+        <text macro="details"/>
+      </group>
+    </group>
+  </macro>
   <bibliography hanging-indent="true" entry-spacing="0">
     <sort>
       <key macro="bib-authors"/>
@@ -285,22 +325,13 @@
       <key variable="title"/>
     </sort>
     <layout>
-      <group delimiter=" &#8212; ">
-        <group delimiter=" ">
-          <text macro="bib-authors"/>
-          <text macro="year"/>
-        </group>
-        <group delimiter=". ">
-          <text macro="title"/>
-          <text macro="details"/>
-        </group>
-      </group>
       <choose>
         <if variable="DOI URL" match="any">
+          <text macro="bibliography-core"/>
           <text macro="identifier" prefix=". "/>
         </if>
         <else>
-          <text value="."/>
+          <text macro="bibliography-core" suffix="."/>
         </else>
       </choose>
     </layout>
