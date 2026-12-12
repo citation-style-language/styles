@@ -18,15 +18,29 @@
   <locale xml:lang="en-US">
     <terms>
       <term name="no date">undated</term>
+      <term name="page" form="short">p.</term>
       <term name="volume" form="short">v.</term>
     </terms>
   </locale>
   <macro name="editor-translator">
-    <names variable="editor translator" prefix=" (" suffix=")" delimiter=", ">
+    <names variable="editor translator" prefix="(" suffix=")" delimiter=", ">
       <name and="text" initialize-with="." delimiter=", " delimiter-precedes-last="always"/>
       <et-al term="and others"/>
       <label form="long" prefix=", "/>
     </names>
+  </macro>
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <number variable="edition" form="ordinal"/>
+          <text term="edition"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
   </macro>
   <macro name="author">
     <names variable="author">
@@ -128,7 +142,7 @@
       <text variable="number"/>
     </group>
   </macro>
-  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" disambiguate-add-names="false" disambiguate-add-givenname="false">
+  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" disambiguate-add-names="false" disambiguate-add-givenname="false" collapse="year">
     <sort>
       <key variable="issued"/>
       <key macro="author-short"/>
@@ -137,16 +151,16 @@
       <group delimiter=", ">
         <text macro="author-short"/>
         <text macro="issued-year"/>
-        <group>
+        <group delimiter=" ">
           <label variable="locator" form="short"/>
-          <text variable="locator" prefix=" "/>
+          <text variable="locator"/>
         </group>
       </group>
     </layout>
   </citation>
   <bibliography hanging-indent="true">
     <sort>
-      <key macro="author-short"/>
+      <key macro="author"/>
       <key variable="issued"/>
       <key variable="title"/>
     </sort>
@@ -200,7 +214,7 @@
         <else-if type="bill book graphic legal_case legislation motion_picture song" match="any">
           <group prefix=" " suffix=":" delimiter=" ">
             <text variable="title"/>
-            <text variable="edition" prefix=", "/>
+            <text macro="edition" prefix="(" suffix=")"/>
             <text macro="editor-translator"/>
           </group>
           <group prefix=" " delimiter=", ">
@@ -245,29 +259,33 @@
         </else-if>
         <else-if type="chapter paper-conference" match="any">
           <text variable="title" prefix=" "/>
-          <group prefix=", ">
-            <text term="in"/>
-            <names variable="editor translator" prefix=" " suffix=", " delimiter=", ">
+          <group prefix=", " delimiter=" ">
+            <text term="in" font-style="italic"/>
+            <names variable="editor translator" suffix="," delimiter=", ">
               <name and="text" sort-separator=", " initialize-with="." name-as-sort-order="all" delimiter-precedes-last="always"/>
               <et-al term="and others"/>
               <label form="long" prefix=", "/>
             </names>
-            <group suffix=".">
-              <text variable="event-title" suffix=", "/>
-              <text variable="event-place" suffix=", "/>
-              <text variable="container-title" suffix=":"/>
-              <text macro="publisher" prefix=" "/>
-              <group delimiter=" " prefix=", ">
-                <text variable="collection-title"/>
-                <text variable="collection-number"/>
+            <group delimiter=": ">
+              <group delimiter=", ">
+                <text variable="event-title"/>
+                <text variable="event-place"/>
+                <text variable="container-title"/>
               </group>
-              <group delimiter=" " prefix=", ">
-                <label variable="volume" form="short" plural="never"/>
-                <text variable="volume"/>
-              </group>
-              <group delimiter=" " prefix=", ">
-                <label variable="page" form="short" plural="never"/>
-                <text variable="page"/>
+              <group delimiter=", ">
+                <text macro="publisher"/>
+                <group delimiter=" ">
+                  <text variable="collection-title"/>
+                  <text variable="collection-number"/>
+                </group>
+                <group delimiter=" ">
+                  <label variable="volume" form="short" plural="never"/>
+                  <text variable="volume"/>
+                </group>
+                <group delimiter=" ">
+                  <label variable="page" form="short" plural="never"/>
+                  <text variable="page"/>
+                </group>
               </group>
             </group>
           </group>
@@ -280,9 +298,9 @@
           </group>
         </else-if>
         <else>
-          <group suffix=":">
-            <text variable="title" prefix=" "/>
-            <text macro="editor-translator" prefix=" "/>
+          <group prefix=" " suffix=":" delimiter=" ">
+            <text variable="title"/>
+            <text macro="editor-translator"/>
           </group>
           <group prefix=" " delimiter=", ">
             <text variable="container-title"/>
