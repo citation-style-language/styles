@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" initialize-with-hyphen="false" demote-non-dropping-particle="never">
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" initialize-with-hyphen="true" demote-non-dropping-particle="never">
   <info>
     <title>Revue d’ethnoécologie</title>
     <title-short>Revue d’ethnoécologie</title-short>
@@ -20,8 +20,8 @@
     <category field="biology"/>
     <category field="botany"/>
     <eissn>2267-2419</eissn>
-    <summary>Style auteur-date de la Revue d’ethnoécologie, avec localisation française, anglaise ou espagnole selon la langue du document.</summary>
-    <updated>2026-12-11T16:15:00+01:00</updated>
+    <summary>Style auteur-date de la Revue d’ethnoécologie, multilingue (français, anglais américain et britannique, espagnol) selon la langue du document.</summary>
+    <updated>2026-12-13T21:15:44+01:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <!-- Sans default-locale : Zotero suit la langue du document. -->
@@ -31,11 +31,12 @@
         <single>dir.</single>
         <multiple>dirs</multiple>
       </term>
-      <term name="in">In</term>
-      <term name="page" form="short">
-        <single>p.</single>
-        <multiple>p.</multiple>
+      <term name="translator" form="short">
+        <single>trad.</single>
+        <multiple>trad.</multiple>
       </term>
+      <term name="report">Rapport</term>
+      <term name="thesis">Thèse</term>
       <term name="accessed">consulté le</term>
       <term name="no date" form="short">s. d.</term>
       <term name="et-al">et al.</term>
@@ -47,11 +48,12 @@
         <single>ed.</single>
         <multiple>eds.</multiple>
       </term>
-      <term name="in">In</term>
-      <term name="page" form="short">
-        <single>p.</single>
-        <multiple>p.</multiple>
+      <term name="translator" form="short">
+        <single>trans.</single>
+        <multiple>trans.</multiple>
       </term>
+      <term name="report">Report</term>
+      <term name="thesis">Thesis</term>
       <term name="accessed">accessed</term>
       <term name="no date" form="short">n.d.</term>
       <term name="et-al">et al.</term>
@@ -63,11 +65,12 @@
         <single>ed.</single>
         <multiple>eds.</multiple>
       </term>
-      <term name="in">In</term>
-      <term name="page" form="short">
-        <single>p.</single>
-        <multiple>p.</multiple>
+      <term name="translator" form="short">
+        <single>trad.</single>
+        <multiple>trads.</multiple>
       </term>
+      <term name="report">Informe</term>
+      <term name="thesis">Tesis</term>
       <term name="accessed">consultado el</term>
       <term name="no date" form="short">s. f.</term>
       <term name="et-al">et al.</term>
@@ -129,12 +132,6 @@
       </else>
     </choose>
   </macro>
-  <!-- Year-only sort: same-year works are ordered by title, not by month/day. -->
-  <macro name="sort-year">
-    <date variable="issued">
-      <date-part name="year"/>
-    </date>
-  </macro>
   <macro name="title">
     <!-- Éviter la répétition du titre si aucun auteur/directeur/traducteur n'est renseigné. -->
     <choose>
@@ -156,6 +153,37 @@
       <label form="short" prefix=" (" suffix=")"/>
     </names>
   </macro>
+  <!-- Numéro d'édition : ordinal localisé, si numérique ; texte libre sinon. -->
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <number variable="edition" form="ordinal"/>
+          <label variable="edition" form="short"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
+  <!-- Responsabilités supplémentaires : éditeur d'un livre signé et traducteur. -->
+  <macro name="book-contributors">
+    <group delimiter=", ">
+      <choose>
+        <if variable="author editor" match="all">
+          <names variable="editor" delimiter=", ">
+            <name name-as-sort-order="all" sort-separator=" " initialize-with=". " and="symbol" delimiter-precedes-last="never"/>
+            <label form="short" prefix=" (" suffix=")"/>
+          </names>
+        </if>
+      </choose>
+      <names variable="translator" delimiter=", ">
+        <name name-as-sort-order="all" sort-separator=" " initialize-with=". " and="symbol" delimiter-precedes-last="never"/>
+        <label form="short" prefix=" (" suffix=")"/>
+      </names>
+    </group>
+  </macro>
   <macro name="publisher">
     <group delimiter=", ">
       <text variable="publisher-place"/>
@@ -167,14 +195,7 @@
       <if variable="collection-title">
         <group prefix=" (" suffix=")">
           <text variable="collection-title"/>
-          <choose>
-            <if variable="collection-number">
-              <group delimiter=" " prefix=", ">
-                <text term="volume" form="short"/>
-                <text variable="collection-number"/>
-              </group>
-            </if>
-          </choose>
+          <text variable="collection-number" prefix=", vol. "/>
         </group>
       </if>
     </choose>
@@ -188,7 +209,7 @@
   <macro name="total-pages">
     <group delimiter=" ">
       <text variable="number-of-pages"/>
-      <label variable="number-of-pages" form="short" plural="never" strip-periods="true"/>
+      <label variable="number-of-pages" form="short" plural="always"/>
     </group>
   </macro>
   <macro name="article-details">
@@ -196,61 +217,127 @@
       <group delimiter=" ">
         <text variable="container-title" font-style="italic"/>
         <text variable="volume"/>
-        <text variable="issue" prefix="(" suffix=")"/>
+        <choose>
+          <if variable="volume">
+            <text variable="issue" prefix="(" suffix=")"/>
+          </if>
+          <else>
+            <text variable="issue"/>
+          </else>
+        </choose>
       </group>
       <choose>
         <if variable="page">
-          <text variable="page" prefix=" : "/>
+          <group delimiter="">
+            <text term="colon"/>
+            <text variable="page" prefix=" "/>
+          </group>
         </if>
-        <else>
-          <text variable="number" prefix=" : "/>
-        </else>
+        <else-if variable="number">
+          <group delimiter="">
+            <text term="colon"/>
+            <text variable="number" prefix=" "/>
+          </group>
+        </else-if>
       </choose>
     </group>
   </macro>
+  <!-- Chapitre : « In Directeurs (dirs), Livre. Lieu, éditeur : pages ». -->
   <macro name="chapter-details">
-    <group>
-      <choose>
-        <if variable="editor">
-          <group delimiter=", ">
-            <group delimiter=" ">
-              <text term="in" text-case="capitalize-first"/>
-              <text macro="chapter-editors"/>
+    <choose>
+      <if variable="container-title">
+        <group>
+          <group delimiter=". ">
+            <group delimiter=", ">
+              <choose>
+                <if variable="editor">
+                  <group delimiter=" ">
+                    <text value="In" font-style="italic"/>
+                    <text macro="chapter-editors"/>
+                  </group>
+                  <group delimiter=" ">
+                    <text variable="container-title" font-style="italic"/>
+                    <text macro="edition" prefix="(" suffix=")"/>
+                  </group>
+                </if>
+                <else>
+                  <group delimiter=" ">
+                    <text value="In" font-style="italic"/>
+                    <group delimiter=" ">
+                      <text variable="container-title" font-style="italic"/>
+                      <text macro="edition" prefix="(" suffix=")"/>
+                    </group>
+                  </group>
+                </else>
+              </choose>
             </group>
-            <text variable="container-title" font-style="italic"/>
             <text macro="publication"/>
           </group>
-        </if>
-        <else>
-          <group delimiter=", ">
-            <group delimiter=" ">
-              <text term="in" text-case="capitalize-first"/>
-              <text variable="container-title" font-style="italic"/>
-            </group>
-            <text macro="publication"/>
-          </group>
-        </else>
-      </choose>
-      <text variable="page" prefix=" : "/>
+          <choose>
+            <if variable="page">
+              <group delimiter="">
+                <text term="colon"/>
+                <text variable="page" prefix=" "/>
+              </group>
+            </if>
+          </choose>
+        </group>
+      </if>
+    </choose>
+  </macro>
+  <!-- Notices en ligne et périodiques sans volume : date complète si renseignée. -->
+  <macro name="web-details">
+    <group delimiter=", ">
+      <text variable="container-title" font-style="italic"/>
+      <date variable="issued" form="text"/>
+      <text macro="publication"/>
     </group>
   </macro>
   <macro name="details">
     <choose>
-      <if type="article-journal article-magazine article-newspaper" match="any">
+      <if type="article-journal">
         <text macro="article-details"/>
       </if>
+      <else-if type="article-magazine article-newspaper" match="any">
+        <choose>
+          <if variable="volume issue page number" match="any">
+            <text macro="article-details"/>
+          </if>
+          <else>
+            <text macro="web-details"/>
+          </else>
+        </choose>
+      </else-if>
+      <else-if type="webpage post-weblog">
+        <text macro="web-details"/>
+      </else-if>
       <else-if type="chapter paper-conference entry-encyclopedia entry-dictionary" match="any">
         <text macro="chapter-details"/>
       </else-if>
       <else-if type="book">
         <group delimiter=", ">
+          <text macro="book-contributors"/>
           <text macro="publication"/>
           <text macro="total-pages"/>
         </group>
       </else-if>
       <else-if type="thesis report" match="any">
         <group delimiter=", ">
-          <text variable="genre" text-case="capitalize-first"/>
+          <choose>
+            <if variable="genre">
+              <text variable="genre" text-case="capitalize-first"/>
+            </if>
+            <else>
+              <choose>
+                <if type="thesis">
+                  <text term="thesis" text-case="capitalize-first"/>
+                </if>
+                <else>
+                  <text term="report" text-case="capitalize-first"/>
+                </else>
+              </choose>
+            </else>
+          </choose>
           <text macro="publication"/>
           <text macro="total-pages"/>
         </group>
@@ -277,20 +364,28 @@
   <macro name="identifier">
     <choose>
       <if variable="DOI">
-        <text variable="DOI" prefix="DOI : "/>
+        <group delimiter="">
+          <text value="DOI"/>
+          <text term="colon"/>
+          <text variable="DOI" prefix=" "/>
+        </group>
       </if>
       <else-if variable="URL">
         <group delimiter=" ">
-          <text variable="URL" prefix="URL : "/>
+          <group delimiter="">
+            <text value="URL"/>
+            <text term="colon"/>
+            <text variable="URL" prefix=" "/>
+          </group>
           <text macro="accessed"/>
         </group>
       </else-if>
     </choose>
   </macro>
-  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true">
+  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" collapse="year" cite-group-delimiter=", ">
     <sort>
-      <key macro="sort-year"/>
       <key macro="cite-author"/>
+      <key variable="issued"/>
       <key variable="title"/>
     </sort>
     <layout delimiter="; " prefix="(" suffix=")">
@@ -306,32 +401,46 @@
       </group>
     </layout>
   </citation>
-  <macro name="bibliography-core">
-    <group delimiter=" &#8212; ">
-      <group delimiter=" ">
-        <text macro="bib-authors"/>
-        <text macro="year"/>
-      </group>
-      <group delimiter=". ">
-        <text macro="title"/>
-        <text macro="details"/>
-      </group>
-    </group>
-  </macro>
   <bibliography hanging-indent="true" entry-spacing="0">
     <sort>
       <key macro="bib-authors"/>
-      <key macro="sort-year"/>
+      <key variable="issued"/>
       <key variable="title"/>
     </sort>
     <layout>
+      <group delimiter=" &#8212; ">
+        <group delimiter=" ">
+          <text macro="bib-authors"/>
+          <text macro="year"/>
+        </group>
+        <group delimiter=". ">
+          <text macro="title"/>
+          <choose>
+            <if type="book">
+              <text macro="edition"/>
+            </if>
+          </choose>
+          <text macro="details"/>
+        </group>
+      </group>
       <choose>
         <if variable="DOI URL" match="any">
-          <text macro="bibliography-core"/>
           <text macro="identifier" prefix=". "/>
         </if>
         <else>
-          <text macro="bibliography-core" suffix="."/>
+          <!-- Pour les livres, rapports et thèses, p./pp. fournit déjà le point final. -->
+          <choose>
+            <if type="book report thesis" match="any">
+              <choose>
+                <if variable="number-of-pages" match="none">
+                  <text value="."/>
+                </if>
+              </choose>
+            </if>
+            <else>
+              <text value="."/>
+            </else>
+          </choose>
         </else>
       </choose>
     </layout>
