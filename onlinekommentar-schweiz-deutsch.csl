@@ -12,7 +12,7 @@
     <category citation-format="note"/>
     <category field="law"/>
     <summary>Zitierweise nach der Zitierrichtlinie von Onlinekommentar (Deutsch, Februar 2025).</summary>
-    <updated>2026-12-14T00:00:00+00:00</updated>
+    <updated>2026-12-19T00:00:00+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
     <!--
 
@@ -37,7 +37,13 @@
     WEITERE EINTRAGSARTEN
     * Kommentare: «Enzyklopädieartikel»; die Zitierweise in den Fussnoten
       (z. B. «BSK-Dubs/Truffer, Art. 701 OR») ins Feld «Kurztitel».
-    * Rechtsgutachten: «Bericht».
+    * Rechtsgutachten und Berichte von Behörden: «Bericht» (Behörde als Autor).
+    * Dissertationen/Habilitationen: «Dissertation» mit «Art» = Diss. bzw. Habil.,
+      oder «Buch» mit der Zeile «genre: Diss.» im Feld «Extra» → Diss. Bern 2018.
+    * Zeitungsartikel: «Zeitungsartikel» → Gyr Marcel, Titel, NZZ vom 3.5.2024, S. 7.
+    * Parlamentarische Vorstösse: «Gesetzentwurf» (Nummer, Urheber, Datum) mit
+      der Zeile «genre: Motion» im Feld «Extra» → Motion 21.3456 Müller «Titel» vom ….
+    * Lexikonartikel (z. B. HLS): «Wörterbucheintrag».
     * Materialien (Botschaften/Berichte): «Dokument»; Kurztitel für die Fussnote,
       «Verlag» für den Eintrag im BBl. «Anhörung» für Voten in der BVers.
     -->
@@ -149,10 +155,24 @@
   <macro name="series">
     <group delimiter=" ">
       <text variable="collection-title"/>
-      <group delimiter=" ">
-        <text term="volume"/>
-        <text variable="collection-number"/>
-      </group>
+      <choose>
+        <if is-numeric="collection-number">
+          <group delimiter=" ">
+            <text term="volume"/>
+            <text variable="collection-number"/>
+          </group>
+        </if>
+        <else>
+          <text variable="collection-number"/>
+        </else>
+      </choose>
+    </group>
+  </macro>
+  <!-- Dissertationen und Habilitationen: «Diss. Bern 2018». -->
+  <macro name="genre-place-year">
+    <group delimiter=" ">
+      <text variable="genre"/>
+      <text macro="place-year"/>
     </group>
   </macro>
   <macro name="place-year">
@@ -267,6 +287,18 @@
             <text macro="locator"/>
           </group>
         </else-if>
+        <else-if type="bill">
+          <group delimiter=", ">
+            <group delimiter=" ">
+              <text variable="genre"/>
+              <text variable="number"/>
+              <names variable="author">
+                <name form="short" delimiter="/"/>
+              </names>
+            </group>
+            <text macro="locator"/>
+          </group>
+        </else-if>
         <else>
           <group delimiter=", ">
             <text macro="author-note"/>
@@ -329,7 +361,7 @@
             <text macro="volume"/>
             <text macro="series"/>
             <text macro="edition"/>
-            <text macro="place-year"/>
+            <text macro="genre-place-year"/>
           </group>
           <text macro="zitiert"/>
         </else-if>
@@ -356,9 +388,8 @@
           <group delimiter=", ">
             <text macro="author"/>
             <text variable="title"/>
-            <text variable="genre"/>
             <text macro="series"/>
-            <text macro="place-year"/>
+            <text macro="genre-place-year"/>
           </group>
           <text macro="zitiert"/>
         </else-if>
@@ -410,6 +441,61 @@
             <text variable="title"/>
             <text macro="issued-year"/>
             <text variable="page"/>
+            <text macro="url-accessed"/>
+          </group>
+          <text macro="zitiert"/>
+        </else-if>
+        <else-if type="article-newspaper article-magazine" match="any">
+          <group delimiter=", ">
+            <text macro="author"/>
+            <text variable="title"/>
+            <group delimiter=" ">
+              <text variable="container-title" form="short"/>
+              <text macro="issued-date"/>
+            </group>
+            <text macro="pages"/>
+            <text macro="url-accessed"/>
+          </group>
+          <text macro="zitiert"/>
+        </else-if>
+        <else-if type="bill">
+          <!-- Das leere Namenselement nimmt «ders.» auf, damit der Name des Urhebers bleibt. -->
+          <names variable="container-author"/>
+          <group delimiter=", ">
+            <group delimiter=" ">
+              <text variable="genre"/>
+              <text variable="number"/>
+              <names variable="author">
+                <name form="short" delimiter="/"/>
+              </names>
+              <text variable="title" quotes="true"/>
+              <text macro="issued-date"/>
+            </group>
+            <group delimiter=" ">
+              <text term="available at"/>
+              <text variable="URL"/>
+            </group>
+            <text macro="accessed"/>
+          </group>
+        </else-if>
+        <else-if type="entry-dictionary">
+          <group delimiter=", ">
+            <names variable="author">
+              <name delimiter="/" name-as-sort-order="all" sort-separator=" " form="long"/>
+            </names>
+            <text variable="title"/>
+            <group delimiter=": ">
+              <text term="in"/>
+              <group delimiter=", ">
+                <text macro="editors-in"/>
+                <text variable="container-title"/>
+              </group>
+            </group>
+            <text macro="volume"/>
+            <text macro="edition"/>
+            <text macro="place-year"/>
+            <text macro="pages"/>
+            <text macro="url-accessed"/>
           </group>
           <text macro="zitiert"/>
         </else-if>
