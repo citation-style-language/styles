@@ -5,15 +5,19 @@
     <title>Anales de Biología</title>
     <id>http://www.zotero.org/styles/anales-de-biologia</id>
     <link href="http://www.zotero.org/styles/anales-de-biologia" xml:lang="es" rel="self"/>
-    <link href="https://www.um.es/analesdebiologia/instrucciones.pdf" rel="documentation"/>
+    <link href="https://revistas.um.es/analesbio/information/authors" rel="documentation"/>
     <author>
       <name>Francisco Collantes</name>
       <email>fcollant@um.es</email>
     </author>
+    <contributor>
+      <name>Patrick O'Brien</name>
+      <uri>https://citationstyler.com/en/</uri>
+    </contributor>
     <category citation-format="author-date"/>
     <issn>1138-3399</issn>
     <eissn>1989-2128</eissn>
-    <updated>2025-07-16T12:19:37+00:00</updated>
+    <updated>2026-12-23T17:27:29+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <locale xml:lang="en">
@@ -36,7 +40,7 @@
   </macro>
   <macro name="author">
     <names variable="author">
-      <name and="symbol" et-al-min="8" et-al-use-first="7" et-al-use-last="true" initialize-with="" name-as-sort-order="all" sort-separator=" "/>
+      <name and="symbol" et-al-use-last="true" initialize-with="" name-as-sort-order="all" sort-separator=" "/>
       <et-al font-style="italic"/>
       <label form="short" prefix=" (" suffix=")" text-case="capitalize-first"/>
       <substitute>
@@ -46,9 +50,9 @@
       </substitute>
     </names>
   </macro>
-  <macro name="date-short">
+  <macro name="author-short">
     <names variable="author">
-      <name form="short" et-al-min="3" et-al-use-first="1"/>
+      <name form="short"/>
       <et-al font-style="italic"/>
       <substitute>
         <names variable="editor"/>
@@ -86,7 +90,35 @@
       <text variable="page"/>
     </group>
   </macro>
-  <citation collapse="year-suffix" and="symbol" et-al-min="4" et-al-use-first="1" et-al-subsequent-min="3" et-al-subsequent-use-first="1" disambiguate-add-year-suffix="true" year-suffix-delimiter=",">
+  <macro name="access">
+    <choose>
+      <if match="any" type="thesis">
+        <group delimiter=" ">
+          <group delimiter=": ">
+            <text term="available at" text-case="capitalize-first"/>
+            <text variable="URL"/>
+          </group>
+          <group delimiter=" " prefix="(" suffix=")">
+            <text term="accessed"/>
+            <date form="numeric" variable="accessed"/>
+          </group>
+        </group>
+      </if>
+      <else-if variable="DOI" match="any">
+        <text variable="DOI" prefix=" https://doi.org/"/>
+      </else-if>
+      <else-if type="webpage post post-weblog" match="any">
+        <group delimiter=" " prefix=" ">
+          <text variable="URL"/>
+          <group delimiter=" " prefix="(" suffix=")">
+            <text term="accessed"/>
+            <date form="text" variable="accessed"/>
+          </group>
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+  <citation and="symbol" et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" collapse="year-suffix" year-suffix-delimiter=",">
     <sort>
       <key variable="issued"/>
       <key variable="author"/>
@@ -94,14 +126,14 @@
     <layout delimiter=", " prefix="(" suffix=")">
       <group delimiter=", ">
         <group delimiter=" ">
-          <text macro="date-short" text-case="capitalize-first"/>
+          <text macro="author-short" text-case="capitalize-first"/>
           <date variable="issued">
             <date-part name="year"/>
           </date>
         </group>
-        <group>
+        <group delimiter=" ">
           <label variable="locator" form="short"/>
-          <text variable="locator" prefix=" "/>
+          <text variable="locator"/>
         </group>
       </group>
     </layout>
@@ -112,115 +144,98 @@
       <key variable="issued"/>
     </sort>
     <layout>
-      <text macro="author" text-case="capitalize-first" suffix="."/>
-      <choose>
-        <if type="article" match="any">
-          <text term="preprint" prefix=" (" suffix=")."/>
-        </if>
-        <else>
-          <date variable="issued" text-case="uppercase" prefix=" " suffix=".">
-            <date-part name="year"/>
-          </date>
-        </else>
-      </choose>
-      <choose>
-        <if type="book report" match="any">
-          <group suffix=".">
-            <text macro="title" prefix=" "/>
-            <text macro="editor-translator" prefix=" "/>
-          </group>
-          <text prefix=" " suffix="." macro="publisher"/>
-        </if>
-        <else-if type="chapter paper-conference" match="any">
-          <group delimiter=". " prefix=".">
-            <text macro="title" prefix=" "/>
-            <group>
-              <group delimiter=" " suffix=".">
-                <text term="in" text-case="capitalize-first"/>
-                <text variable="container-title" font-style="normal"/>
-                <names variable="editor translator" prefix="(" suffix=")">
-                  <name initialize-with="" name-as-sort-order="all" sort-separator=" "/>
-                  <label form="short" prefix=", "/>
-                </names>
-                <text variable="collection-title" prefix=" " suffix="." font-style="italic"/>
+      <group delimiter=". ">
+        <text macro="author" text-case="capitalize-first"/>
+        <choose>
+          <if type="article" match="any">
+            <text term="preprint" prefix="(" suffix=")"/>
+          </if>
+          <else>
+            <date variable="issued" text-case="uppercase">
+              <date-part name="year"/>
+            </date>
+          </else>
+        </choose>
+        <choose>
+          <if type="book report" match="any">
+            <group delimiter=". " suffix=".">
+              <group delimiter=" ">
+                <text macro="title"/>
+                <text macro="editor-translator"/>
+              </group>
+              <text macro="publisher"/>
+            </group>
+          </if>
+          <else-if type="chapter paper-conference" match="any">
+            <group delimiter=". ">
+              <text macro="title"/>
+              <group>
+                <group delimiter=" " suffix=".">
+                  <text term="in" text-case="capitalize-first"/>
+                  <text variable="container-title" font-style="normal"/>
+                  <names variable="editor translator" prefix="(" suffix=")">
+                    <name initialize-with="" name-as-sort-order="all" sort-separator=" "/>
+                    <label form="short" prefix=", "/>
+                  </names>
+                  <text variable="collection-title" prefix=" " suffix="." font-style="italic"/>
+                </group>
+              </group>
+              <group delimiter=", ">
+                <text macro="publisher" prefix=" "/>
+                <text macro="pages"/>
               </group>
             </group>
-            <group delimiter=", ">
-              <text macro="publisher" prefix=" "/>
-              <text macro="pages"/>
+          </else-if>
+          <else-if type="thesis" match="any">
+            <group delimiter=". " prefix=" ">
+              <text macro="title"/>
+              <text macro="publisher"/>
+              <text variable="genre"/>
             </group>
-          </group>
-        </else-if>
-        <else-if type="thesis" match="any">
-          <group delimiter=". " prefix=" ">
-            <text macro="title"/>
-            <text macro="publisher" prefix=" " suffix="."/>
-            <text variable="genre" font-weight="normal" prefix=" "/>
-          </group>
-          <choose>
-            <if match="any" variable="URL">
-              <text variable="URL" prefix=". Disponible en: "/>
-              <date form="numeric" variable="accessed" prefix=" (accedido el " suffix=")."/>
-            </if>
-          </choose>
-        </else-if>
-        <else-if type="article-magazine article-newspaper" match="any">
-          <group delimiter=". " prefix=" ">
-            <text macro="title"/>
-            <group delimiter=", ">
+          </else-if>
+          <else-if type="article-magazine article-newspaper" match="any">
+            <group delimiter=". " prefix=" ">
+              <text macro="title"/>
+              <group delimiter=", ">
+                <text variable="container-title"/>
+                <date form="text" date-parts="year-month-day" variable="issued"/>
+                <text macro="pages"/>
+              </group>
+            </group>
+          </else-if>
+          <else>
+            <group suffix="." delimiter=" ">
+              <text macro="title"/>
+              <text macro="editor-translator"/>
+            </group>
+            <group delimiter=" " prefix=" " suffix=".">
               <text variable="container-title"/>
-              <date form="text" date-parts="year-month-day" variable="issued"/>
-              <text macro="pages"/>
+              <group delimiter=" ">
+                <choose>
+                  <if type="article" match="any">
+                    <group delimiter=" " prefix="(" suffix=")">
+                      <text term="forthcoming"/>
+                      <date variable="submitted">
+                        <date-part name="day" suffix="-"/>
+                        <date-part name="month" form="numeric-leading-zeros" suffix="-"/>
+                        <date-part name="year"/>
+                      </date>
+                    </group>
+                  </if>
+                  <else>
+                    <text variable="volume"/>
+                  </else>
+                </choose>
+                <group delimiter=": ">
+                  <text variable="issue" prefix="(" suffix=")"/>
+                  <text variable="page"/>
+                </group>
+              </group>
             </group>
-          </group>
-        </else-if>
-        <else>
-          <group suffix=".">
-            <text macro="title" prefix=" "/>
-            <text macro="editor-translator" prefix=" "/>
-          </group>
-          <group prefix=" " suffix=".">
-            <text variable="container-title"/>
-            <group prefix=" ">
-              <choose>
-                <if type="article" match="any">
-                  <group delimiter=" " prefix="(" suffix=")">
-                    <text term="forthcoming"/>
-                    <date variable="submitted">
-                      <date-part name="day" suffix="-"/>
-                      <date-part name="month" form="numeric-leading-zeros" suffix="-"/>
-                      <date-part name="year"/>
-                    </date>
-                  </group>
-                </if>
-                <else>
-                  <text variable="volume"/>
-                </else>
-              </choose>
-              <choose>
-                <if match="any" variable="issue">
-                  <text variable="issue" prefix=" (" suffix=")"/>
-                </if>
-              </choose>
-            </group>
-            <text variable="page" prefix=": "/>
-          </group>
-        </else>
-      </choose>
-      <choose>
-        <if match="all" variable="DOI">
-          <text variable="DOI" prefix=" https://doi.org/"/>
-        </if>
-        <else-if type="webpage post post-weblog" match="any">
-          <group delimiter=" " prefix=" ">
-            <text variable="URL"/>
-            <group delimiter=" " prefix="(" suffix=")">
-              <text term="accessed"/>
-              <date form="text" variable="accessed"/>
-            </group>
-          </group>
-        </else-if>
-      </choose>
+          </else>
+        </choose>
+        <text macro="access"/>
+      </group>
     </layout>
   </bibliography>
 </style>
