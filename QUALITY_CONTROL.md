@@ -48,7 +48,7 @@ The script does the following:
 
 ## Extra-strict Validation
 
-Every so often, we also manually run a [bash script](https://github.com/citation-style-language/utilities/blob/master/style-qc.sh) that validates the styles against a [customized CSL schema](https://github.com/citation-style-language/schema/blob/master/csl-repository.rnc) that is extra strict, and includes requirements specific to our repository. 
+Every so often, we also manually run a [bash script](https://github.com/citation-style-language/utilities/blob/master/style-qc.sh) that validates the styles against a [customized CSL schema](https://github.com/citation-style-language/schema/blob/master/schemas/styles/csl-repository.rnc) that is extra strict, and includes requirements specific to our repository. 
 
 ## Repairing Problematic Code Patterns
 
