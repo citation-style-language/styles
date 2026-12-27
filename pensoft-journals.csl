@@ -16,7 +16,7 @@
     </author>
     <category citation-format="author-date"/>
     <summary>The Pensoft Journals style</summary>
-    <updated>2020-08-21T12:00:00+00:00</updated>
+    <updated>2026-12-25T12:00:00+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <locale xml:lang="en-US">
@@ -92,11 +92,11 @@
     <text variable="title"/>
   </macro>
   <macro name="legal_case">
-    <group prefix=" " delimiter=" ">
+    <group delimiter=" ">
       <text variable="volume"/>
       <text variable="container-title"/>
+      <text variable="authority" prefix="(" suffix=")"/>
     </group>
-    <text variable="authority" prefix=" (" suffix=")"/>
   </macro>
   <macro name="publisher">
     <choose>
@@ -138,7 +138,7 @@
         </group>
       </if>
       <else>
-        <text variable="edition" suffix="."/>
+        <text variable="edition"/>
       </else>
     </choose>
   </macro>
@@ -160,7 +160,7 @@
       <key macro="year-date"/>
       <key macro="author-short"/>
     </sort>
-    <layout delimiter=", " prefix="(" suffix=")">
+    <layout delimiter="; " prefix="(" suffix=")">
       <group delimiter=", ">
         <group delimiter=" ">
           <text macro="author-short"/>
@@ -173,69 +173,108 @@
   <bibliography hanging-indent="true">
     <sort>
       <key macro="author" names-min="1" names-use-first="1"/>
-      <key macro="authorcount"/>
+      <key macro="authorcount" names-min="3" names-use-first="3"/>
       <key macro="year-date"/>
       <key variable="title"/>
     </sort>
-    <layout suffix=" ">
-      <text macro="author" suffix=" "/>
-      <date variable="issued" prefix="(" suffix=")">
-        <date-part name="year"/>
-      </date>
-      <choose>
-        <if type="book" match="any">
-          <text macro="legal_case"/>
-          <group prefix=" " delimiter=" ">
-            <text macro="title" font-style="normal" suffix="."/>
-            <text macro="edition"/>
-            <text macro="editor" suffix="."/>
-          </group>
-          <group prefix=" " suffix="." delimiter=", ">
-            <text macro="publisher"/>
-            <text variable="number-of-pages" prefix=" " suffix=" pp"/>
-          </group>
-        </if>
-        <else-if type="chapter paper-conference" match="any">
-          <text macro="title" prefix=" " suffix="."/>
-          <group prefix=" In: " delimiter=" ">
-            <text macro="editor" suffix=","/>
-            <text variable="container-title" suffix="."/>
-            <text variable="collection-title" suffix="."/>
-            <group suffix=".">
-              <text macro="publisher"/>
-              <group delimiter=" " prefix=", " suffix=".">
+    <layout>
+      <group delimiter=" ">
+        <text macro="author"/>
+        <date variable="issued" prefix="(" suffix=")">
+          <date-part name="year"/>
+        </date>
+        <choose>
+          <if type="book" match="any">
+            <text macro="legal_case"/>
+            <group delimiter=". " suffix=".">
+              <text macro="title"/>
+              <group delimiter=" ">
+                <text macro="edition"/>
+                <text macro="editor"/>
+              </group>
+              <group delimiter=", ">
+                <text macro="publisher"/>
+                <group delimiter=" ">
+                  <text variable="number-of-pages"/>
+                  <label variable="number-of-pages" form="short"/>
+                </group>
+              </group>
+            </group>
+          </if>
+          <else-if type="chapter paper-conference" match="any">
+            <group delimiter=". " suffix=".">
+              <text macro="title"/>
+              <group delimiter=" ">
+                <text term="in" text-case="capitalize-first" suffix=":"/>
+                <text macro="editor"/>
+                <text variable="container-title"/>
+              </group>
+              <choose>
+                <if type="paper-conference">
+                  <group delimiter=", ">
+                    <text variable="event"/>
+                    <text variable="event-place"/>
+                    <date variable="event-date" form="text"/>
+                  </group>
+                </if>
+              </choose>
+              <text variable="collection-title"/>
+              <group delimiter=", ">
+                <text macro="publisher"/>
                 <text variable="page"/>
               </group>
             </group>
-          </group>
-        </else-if>
-        <else-if type="bill graphic legal_case legislation manuscript motion_picture report song thesis" match="any">
-          <text macro="legal_case"/>
-          <group prefix=" " delimiter=" ">
-            <text macro="title" suffix="."/>
-            <text macro="edition"/>
-            <text macro="editor" suffix="."/>
-          </group>
-          <group prefix=" " delimiter=", ">
-            <text macro="publisher"/>
-            <text variable="page" prefix=" " suffix="pp."/>
-          </group>
-        </else-if>
-        <else>
-          <group prefix=" " delimiter=". " suffix=".">
-            <text macro="title"/>
-            <text macro="editor"/>
-          </group>
-          <group prefix=" " suffix=".">
-            <text variable="container-title"/>
-            <group prefix=" ">
-              <text variable="volume"/>
+          </else-if>
+          <else-if type="thesis">
+            <group delimiter=". " suffix=".">
+              <text macro="title"/>
+              <group delimiter=", ">
+                <text variable="genre"/>
+                <text variable="publisher"/>
+                <text variable="publisher-place"/>
+                <group delimiter=" ">
+                  <text variable="number-of-pages"/>
+                  <label variable="number-of-pages" form="short"/>
+                </group>
+              </group>
             </group>
-            <text variable="page" prefix=": " suffix="."/>
-          </group>
-        </else>
-      </choose>
-      <text macro="access" prefix=" "/>
+          </else-if>
+          <else-if type="bill graphic legal_case legislation manuscript motion_picture report song" match="any">
+            <text macro="legal_case"/>
+            <group delimiter=". " suffix=".">
+              <text macro="title"/>
+              <group delimiter=" ">
+                <text macro="edition"/>
+                <text macro="editor"/>
+              </group>
+              <group delimiter=", ">
+                <text macro="publisher"/>
+                <group delimiter=" ">
+                  <text variable="page"/>
+                  <label variable="page" form="short" plural="always"/>
+                </group>
+              </group>
+            </group>
+          </else-if>
+          <else>
+            <group delimiter=". " suffix=".">
+              <text macro="title"/>
+              <text macro="editor"/>
+              <group delimiter=": ">
+                <group delimiter=" ">
+                  <text variable="container-title"/>
+                  <group>
+                    <text variable="volume"/>
+                    <text variable="issue" prefix="(" suffix=")"/>
+                  </group>
+                </group>
+                <text variable="page"/>
+              </group>
+            </group>
+          </else>
+        </choose>
+        <text macro="access"/>
+      </group>
     </layout>
   </bibliography>
 </style>
