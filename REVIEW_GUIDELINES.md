@@ -19,6 +19,8 @@ We can't do line-by-line reviews of all style submissions. Here is what I'd sugg
 - Quickly compare the automatically generated sample citations with the style guide and note discrepancies
   - note that citeproc-ruby, which we use, has some minor quirks, especially with the application of delimiters within `choose` elements.
   - Note obvious problems and ask about other things (e.g. I typically insist on having `substitute` work in a reasonable way)
+- Check that obsolete variables like `title-short` or `event` are not used throughout the style
+- Skim the style for heavy usage of `suffix` and recommend switching to groups with delimiters, as suffixes can cause issues with the output
 
 # Style updates/fixes
 
