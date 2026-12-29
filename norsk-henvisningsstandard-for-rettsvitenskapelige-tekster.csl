@@ -20,7 +20,7 @@
     <category citation-format="note"/>
     <category field="law"/>
     <summary>Norwegian legal citation style based on "Veiledning for henvisninger i juridiske tekster" (February 2019). Variant with short form notes (bibliography required).</summary>
-    <updated>2026-05-27T12:00:00+00:00</updated>
+    <updated>2026-11-19T14:25:10+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <locale xml:lang="nb">
@@ -51,6 +51,10 @@
       <else-if type="webpage">
         <text value="2"/>
       </else-if>
+      <!-- EU acts: Statute with Pages, see the macro "eu-legislation". This test must come before "legislation" even though EU acts are sorted later, because "choose" stops at the first match, so EU acts would otherwise be sorted as Norwegian legislation. -->
+      <else-if type="legislation" variable="page" match="all">
+        <text value="7"/>
+      </else-if>
       <else-if type="legislation">
         <text value="3"/>
       </else-if>
@@ -63,8 +67,9 @@
       <else-if type="legal_case">
         <text value="6"/>
       </else-if>
+      <!-- The apparent numbering gap here is intentional: EU acts are between legal_case and treaty, see above -->
       <else-if type="treaty">
-        <text value="7"/>
+        <text value="8"/>
       </else-if>
     </choose>
   </macro>
@@ -85,11 +90,23 @@
         </date>
       </if>
       <else-if type="treaty">
-        <date variable="available-date">
-          <date-part name="year"/>
-          <date-part name="month" form="numeric"/>
-          <date-part name="day" form="numeric-leading-zeros"/>
-        </date>
+        <choose>
+          <if variable="available-date">
+            <date variable="available-date">
+              <date-part name="year"/>
+              <date-part name="month" form="numeric"/>
+              <date-part name="day" form="numeric-leading-zeros"/>
+            </date>
+          </if>
+          <!-- EU treaties without a signature date, such as a corrigendum, sort by the OJ date -->
+          <else>
+            <date variable="event-date">
+              <date-part name="year"/>
+              <date-part name="month" form="numeric"/>
+              <date-part name="day" form="numeric-leading-zeros"/>
+            </date>
+          </else>
+        </choose>
       </else-if>
     </choose>
   </macro>
@@ -103,13 +120,27 @@
     </names>
   </macro>
   <macro name="author-full">
-    <names variable="author">
-      <name delimiter-precedes-last="never" name-as-sort-order="first" and="text"/>
-      <et-al term="and others"/>
-      <substitute>
-        <text macro="editor-invert"/>
-      </substitute>
-    </names>
+    <choose>
+      <!-- Names are only inverted in the bibliography, where position tests are false -->
+      <if position="first subsequent" match="any">
+        <names variable="author">
+          <name delimiter-precedes-last="never" and="text"/>
+          <et-al term="and others"/>
+          <substitute>
+            <text macro="editor"/>
+          </substitute>
+        </names>
+      </if>
+      <else>
+        <names variable="author">
+          <name delimiter-precedes-last="never" name-as-sort-order="first" and="text"/>
+          <et-al term="and others"/>
+          <substitute>
+            <text macro="editor-invert"/>
+          </substitute>
+        </names>
+      </else>
+    </choose>
   </macro>
   <macro name="editor">
     <names variable="editor">
@@ -140,9 +171,16 @@
   </macro>
   <macro name="title">
     <choose>
-      <if type="chapter entry-encyclopedia article-journal article-newspaper article-magazine post-weblog" match="any">
-        <text quotes="true" variable="title"/>
+      <!-- Commentaries (see commentary-bib): must come before the general entry-encyclopedia test -->
+      <if type="entry-encyclopedia" variable="archive">
+        <group delimiter=": " font-style="italic">
+          <text variable="container-title"/>
+          <text variable="title"/>
+        </group>
       </if>
+      <else-if type="chapter entry-encyclopedia article-journal article-newspaper article-magazine post-weblog" match="any">
+        <text quotes="true" variable="title"/>
+      </else-if>
       <else-if type="bill treaty" match="any">
         <text variable="title"/>
       </else-if>
@@ -160,6 +198,12 @@
       </if>
       <else-if variable="issued">
         <date prefix="(" suffix=")" variable="issued">
+          <date-part name="year"/>
+        </date>
+      </else-if>
+      <!-- Continuously updated commentaries have no date, so the year they were read is used instead -->
+      <else-if type="entry-encyclopedia" variable="archive accessed" match="all">
+        <date prefix="(" suffix=")" variable="accessed">
           <date-part name="year"/>
         </date>
       </else-if>
@@ -252,6 +296,7 @@
         <text macro="issued-no-parenthesis"/>
       </group>
     </group>
+    <text macro="locator-first-note"/>
     <text macro="DOI"/>
   </macro>
   <macro name="nor-case">
@@ -284,6 +329,31 @@
       </else>
     </choose>
   </macro>
+  <macro name="eu-legislation">
+    <!-- A Statute with Pages is an EU act: Norwegian laws have no page reference. "Code" holds year and series, such as "OJ 2019 L". Acts from October 2023 have no issue or page number, so their "Code" is "OJ L" and their act number goes in Pages, like an article number. -->
+    <group delimiter=", ">
+      <text variable="title"/>
+      <choose>
+        <!-- Up to September 2023: year, OJ issue and first page, e.g. "OJ 2019 L 178/1" -->
+        <if variable="volume">
+          <group delimiter=" ">
+            <text variable="container-title"/>
+            <group delimiter="/">
+              <text variable="volume"/>
+              <text variable="page-first"/>
+            </group>
+          </group>
+        </if>
+        <!-- From October 2023, e.g. "OJ L 2024/1689" (the year is part of the number), and special editions, which have the name of the edition in "Code", e.g. "English Special Edition: Series I Volume 1968(II) 475" -->
+        <else>
+          <group delimiter=" ">
+            <text variable="container-title"/>
+            <text variable="page-first"/>
+          </group>
+        </else>
+      </choose>
+    </group>
+  </macro>
   <macro name="nor-legislation">
     <group delimiter=" ">
       <text variable="container-title"/>
@@ -296,25 +366,41 @@
     </group>
   </macro>
   <macro name="nor-prepworks">
-    <!-- bill is used for preparatory works (NOU/prp./innst.) -->
+    <!-- bill is used for preparatory works (NOU, prp., innst., statsrådsforedrag etc.) -->
     <group delimiter=" ">
       <text variable="container-title"/>
       <choose>
-        <!-- Preparatory works and other documents from the Storting (parliament) have volume number -->
-        <if variable="volume">
+        <!-- Preparatory works and other documents from the Storting (parliament) have a session (Zotero "Session" = CSL chapter-number) -->
+        <if variable="chapter-number">
           <text variable="number"/>
-          <text variable="volume" prefix="(" suffix=")"/>
+          <text variable="chapter-number" prefix="(" suffix=")"/>
+          <choose>
+            <if position="subsequent" match="none">
+              <text macro="title"/>
+            </if>
+          </choose>
         </if>
-        <!-- NOU formatting for preparatory works without volume number -->
+        <!-- Statsrådsforedrag (Lovdata PRE): no session, but authority ("Kongen i statsråd") is set -->
+        <else-if variable="authority">
+          <text variable="number"/>
+          <choose>
+            <if position="subsequent" match="none">
+              <text value="til kgl.res."/>
+              <text macro="issued-full-date"/>
+              <text macro="title" prefix="(" suffix=")"/>
+            </if>
+          </choose>
+        </else-if>
+        <!-- NOU formatting for preparatory works without session (authority must be empty) -->
         <else>
           <text macro="issued-no-parenthesis" suffix=":"/>
           <text variable="number"/>
+          <choose>
+            <if position="subsequent" match="none">
+              <text macro="title"/>
+            </if>
+          </choose>
         </else>
-      </choose>
-      <choose>
-        <if position="subsequent" match="none">
-          <text macro="title"/>
-        </if>
       </choose>
     </group>
   </macro>
@@ -340,6 +426,7 @@
         <text variable="page"/>
       </group>
     </group>
+    <text macro="locator-first-note"/>
     <text macro="DOI"/>
     <text macro="retrieved-from"/>
   </macro>
@@ -362,6 +449,7 @@
         </if>
       </choose>
     </group>
+    <text macro="locator-first-note"/>
     <choose>
       <if variable="DOI">
         <text macro="DOI"/>
@@ -397,6 +485,7 @@
       <text variable="publisher"/>
       <text macro="issued-full-date"/>
     </group>
+    <text macro="locator-first-note"/>
     <text macro="DOI"/>
   </macro>
   <macro name="chapter-encyclopediaentry-conferencepaper-bib">
@@ -414,7 +503,12 @@
         <text variable="publisher"/>
         <text macro="issued-no-parenthesis"/>
       </group>
+      <group delimiter=" ">
+        <label variable="page" form="short"/>
+        <text variable="page"/>
+      </group>
     </group>
+    <text macro="locator-first-note"/>
     <choose>
       <if variable="DOI">
         <text macro="DOI"/>
@@ -426,6 +520,20 @@
         </group>
       </else-if>
     </choose>
+  </macro>
+  <!-- Online commentaries (guide section 9.2.2) are entry-encyclopedia items with the name of the service in the Zotero field Archive. Without Archive, the item is an ordinary encyclopedia entry (section 9.4). -->
+  <macro name="commentary-bib">
+    <group delimiter=", ">
+      <text macro="author-full"/>
+      <text macro="title"/>
+      <text macro="issued-full-date"/>
+      <!-- The locator goes before Archive in a full note -->
+      <text macro="locator-first-note"/>
+      <group>
+        <text variable="archive"/>
+        <text macro="accessed-date"/>
+      </group>
+    </group>
   </macro>
   <macro name="personal_communication-bib">
     <group delimiter=" ">
@@ -454,11 +562,25 @@
         </group>
       </group>
       <group delimiter=", ">
-        <group delimiter=" ">
-          <text variable="volume"/>
-          <text variable="container-title"/>
-          <text variable="page"/>
-        </group>
+        <choose>
+          <!-- Treaties published in the EU Official Journal up to September 2023: "container-title" (Zotero "Code") holds year and series, such as "OJ 2000 L", and "volume" (Zotero "Code Number") the OJ issue. "event-date" (Extra in Zotero, the OJ date) is only a signal, which tells these treaties apart from others such as those in UNTS or ETS. All other treaties use the general form, including EU treaties from October 2023 and special editions. -->
+          <if variable="event-date volume" match="all">
+            <group delimiter=" ">
+              <text variable="container-title"/>
+              <group delimiter="/">
+                <text variable="volume"/>
+                <text variable="page-first"/>
+              </group>
+            </group>
+          </if>
+          <else>
+            <group delimiter=" ">
+              <text variable="volume"/>
+              <text variable="container-title"/>
+              <text variable="page-first"/>
+            </group>
+          </else>
+        </choose>
         <group>
           <!-- "number" = "Public Law Number" in Zotero -->
           <text variable="number"/>
@@ -466,46 +588,79 @@
       </group>
     </group>
   </macro>
+  <!-- Labels without a form of their own in the "locator" macro. "paragraph" and "article-locator" print in long form. -->
+  <macro name="locator-default">
+    <choose>
+      <if locator="paragraph article-locator" match="any">
+        <group delimiter=" ">
+          <label variable="locator" form="long"/>
+          <text variable="locator"/>
+        </group>
+      </if>
+      <else>
+        <group delimiter="&#160;">
+          <label variable="locator" form="short"/>
+          <text variable="locator"/>
+        </group>
+      </else>
+    </choose>
+  </macro>
   <macro name="locator">
     <choose>
-      <if type="legislation regulation" match="any">
+      <!-- Commentaries: the section and note share one locator, e.g. "2, note 2" with the label "section" -->
+      <if type="entry-encyclopedia" variable="archive" locator="section" match="all">
+        <group delimiter="&#160;">
+          <label variable="locator" form="symbol"/>
+          <text variable="locator"/>
+        </group>
+      </if>
+      <!-- Legislation: "section" and "paragraph" both print as "§". All other labels, such as articles of EU acts, print as for other types -->
+      <else-if type="legislation regulation" match="any">
         <choose>
           <if locator="section paragraph" match="any">
             <group delimiter="&#160;">
+              <!-- variable="section" always gives "§". With variable="locator", the label "paragraph" would give "¶" -->
               <label variable="section" form="symbol"/>
               <text variable="locator"/>
             </group>
           </if>
           <else>
-            <group delimiter="&#160;">
-              <label variable="locator" form="short"/>
-              <text variable="locator"/>
-            </group>
+            <text macro="locator-default"/>
+          </else>
+        </choose>
+      </else-if>
+      <else>
+        <text macro="locator-default"/>
+      </else>
+    </choose>
+  </macro>
+  <!-- The locator in a full first note, placed by the bibliography macros before DOI and URL. After a page range, it is introduced by the term "at" ("på", guide pp. 21&#8211;22), e.g. "s. 103&#8211;114, på s. 110". Position tests are false in the bibliography, so the bibliography is unaffected. -->
+  <macro name="locator-first-note">
+    <choose>
+      <if position="first">
+        <choose>
+          <!-- Commentaries: an element of the comma-separated group in commentary-bib, before Archive, so no prefix -->
+          <if type="entry-encyclopedia" variable="archive" match="all">
+            <text macro="locator"/>
+          </if>
+          <else-if type="chapter entry-encyclopedia paper-conference article-journal article-newspaper article-magazine post-weblog" match="any">
+            <choose>
+              <if variable="page" locator="page" match="all">
+                <group delimiter=" " prefix=", ">
+                  <text term="at"/>
+                  <text macro="locator"/>
+                </group>
+              </if>
+              <else>
+                <text macro="locator" prefix=" "/>
+              </else>
+            </choose>
+          </else-if>
+          <else>
+            <text macro="locator" prefix=" "/>
           </else>
         </choose>
       </if>
-      <else>
-        <choose>
-          <if locator="paragraph article-locator" match="any">
-            <group delimiter=" ">
-              <label variable="locator" form="long"/>
-              <text variable="locator"/>
-            </group>
-          </if>
-          <else-if locator="page">
-            <group delimiter="&#160;">
-              <label variable="locator" form="short"/>
-              <text variable="locator"/>
-            </group>
-          </else-if>
-          <else>
-            <group delimiter=" ">
-              <label variable="locator" form="short"/>
-              <text variable="locator"/>
-            </group>
-          </else>
-        </choose>
-      </else>
     </choose>
   </macro>
   <citation disambiguate-add-givenname="true" givenname-disambiguation-rule="primary-name" disambiguate-add-year-suffix="true" et-al-min="4" et-al-use-first="1">
@@ -516,6 +671,24 @@
             <text macro="author-short"/>
             <text macro="issued"/>
           </if>
+          <!-- EU acts: Statute with Pages, see the macro "eu-legislation" -->
+          <else-if type="legislation" variable="page" match="all">
+            <choose>
+              <if position="first">
+                <group delimiter=" ">
+                  <text macro="eu-legislation"/>
+                  <text macro="title-short" prefix="(" suffix=")"/>
+                </group>
+              </if>
+              <else-if variable="title-short">
+                <text macro="title-short"/>
+              </else-if>
+              <!-- EU acts without a short title: the title alone -->
+              <else>
+                <text variable="title"/>
+              </else>
+            </choose>
+          </else-if>
           <else-if type="legislation regulation">
             <choose>
               <if position="first">
@@ -606,8 +779,15 @@
         <else-if type="thesis">
           <text macro="thesis-bib" suffix="."/>
         </else-if>
+        <else-if type="entry-encyclopedia" variable="archive">
+          <text macro="commentary-bib" suffix="."/>
+        </else-if>
         <else-if type="chapter entry-encyclopedia paper-conference" match="any">
           <text macro="chapter-encyclopediaentry-conferencepaper-bib" suffix="."/>
+        </else-if>
+        <!-- EU acts: Statute with Pages, see the macro "eu-legislation" -->
+        <else-if type="legislation" variable="page" match="all">
+          <text macro="eu-legislation" suffix="."/>
         </else-if>
         <else-if type="legislation regulation" match="any">
           <text macro="nor-legislation" suffix="."/>
