@@ -8,6 +8,7 @@
     <link href="http://www.zotero.org/styles/oscola-journal-abbreviations" rel="self"/>
     <link href="http://www.zotero.org/styles/oscola" rel="template"/>
     <link href="https://www.law.ox.ac.uk/oscola" rel="documentation"/>
+    <link href="https://zotero.org/groups/2205533/collections/AC7ETLN4" rel="documentation"/>
     <author>
       <name>Sebastian Karcher</name>
       <uri>https://orcid.org/0000-0001-8249-7388</uri>
@@ -17,6 +18,10 @@
       <uri>https://orcid.org/0000-0003-0464-5036</uri>
     </author>
     <contributor>
+      <name>Trent Morrison-Francis</name>
+      <uri>https://github.com/tbourne899</uri>
+    </contributor>
+    <contributor>
       <name>Aaron Timoshanko</name>
     </contributor>
     <contributor>
@@ -24,8 +29,8 @@
     </contributor>
     <category citation-format="note"/>
     <category field="law"/>
-    <summary>Oxford University Standard for Citation of Legal Authorities, notes system, with journal abbreviations. For a Zotero group showing data entry: https://zotero.org/groups/2205533/collections/AC7ETLN4</summary>
-    <updated>2026-02-07T00:00:00+00:00</updated>
+    <summary>Oxford University Standard for Citation of Legal Authorities, notes system, with journal abbreviations.</summary>
+    <updated>2026-12-19T00:00:00+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <locale>
@@ -524,9 +529,17 @@
       <else-if type="legal_case">
         <text variable="locator"/>
       </else-if>
-      <else-if match="any" type="article-journal article-magazine legislation">
+      <else-if match="any" type="article-journal article-magazine">
         <text macro="label-locator"/>
       </else-if>
+    </choose>
+  </macro>
+  <macro name="locator-legislation">
+    <!-- OSCOLA 2.4.2: a comma after the year, before the pinpoint -->
+    <choose>
+      <if type="legislation">
+        <text macro="label-locator"/>
+      </if>
     </choose>
   </macro>
   <!--Others -->
@@ -539,7 +552,10 @@
   </macro>
   <macro name="URL">
     <choose>
+      <!-- display URLs only for online-only works -->
       <if match="any" type="bill legal_case legislation"/>
+      <else-if match="any" variable="page"/>
+      <else-if match="any" type="book chapter classic pamphlet"/>
       <else-if match="any" variable="DOI URL">
         <!-- OSCOLA does not distinguish between DOIs and URLs; used here as a permalink -->
         <group delimiter=" ">
@@ -594,16 +610,19 @@
           <choose>
             <if match="any" type="bill hearing legal_case legislation regulation treaty">
               <!--don't use short form and above note for legal citations -->
-              <group delimiter=" ">
-                <text macro="author-note"/>
-                <text macro="title-short"/>
-                <text macro="looseleaf-note"/>
-                <choose>
-                  <if match="none" type="legislation">
-                    <text macro="label-first-reference-note-number" prefix="(" suffix=")"/>
-                  </if>
-                </choose>
-                <text macro="label-locator"/>
+              <group delimiter=", ">
+                <group delimiter=" ">
+                  <text macro="author-note"/>
+                  <text macro="title-short"/>
+                  <text macro="looseleaf-note"/>
+                  <choose>
+                    <if match="none" type="legislation">
+                      <text macro="label-first-reference-note-number" prefix="(" suffix=")"/>
+                      <text macro="label-locator"/>
+                    </if>
+                  </choose>
+                </group>
+                <text macro="locator-legislation"/>
               </group>
             </if>
             <else>
@@ -645,6 +664,7 @@
                 </group>
               </group>
               <text macro="treaty-catchall"/>
+              <text macro="locator-legislation"/>
             </group>
             <group delimiter=", ">
               <group delimiter=" ">
