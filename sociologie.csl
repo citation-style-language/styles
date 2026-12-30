@@ -14,12 +14,15 @@
       <name>Pierre Mercklé</name>
       <email>pierre.merckle@univ-grenoble-alpes.fr</email>
     </contributor>
+    <contributor>
+      <name>Patrick O'Brien</name>
+    </contributor>
     <category citation-format="author-date"/>
     <category field="social_science"/>
     <category field="sociology"/>
     <issn>2108-8845</issn>
     <eissn>2108-6915</eissn>
-    <updated>2026-12-27T08:16:10+00:00</updated>
+    <updated>2026-12-28T08:16:10+00:00</updated>
     <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
   </info>
   <locale xml:lang="fr">
@@ -175,9 +178,12 @@
       <else>
         <group delimiter=", ">
           <choose>
-            <if variable="event" match="none">
+            <if type="speech" variable="container-title" match="any">
               <text variable="genre"/>
             </if>
+            <else-if variable="event event-title" match="none">
+              <text variable="genre"/>
+            </else-if>
           </choose>
           <choose>
             <if type="article-journal article-magazine" match="none">
@@ -191,23 +197,37 @@
       </else>
     </choose>
   </macro>
+  <macro name="event-title">
+    <choose>
+      <!-- TODO: We expect "event-title" to be used,
+           but processors and applications may not be updated yet.
+           This macro ensures that either "event" or "event-title" can be accepted.
+           Remove if processor logic and application adoption can handle this. -->
+      <if variable="event-title">
+        <text variable="event-title"/>
+      </if>
+      <else>
+        <text variable="event"/>
+      </else>
+    </choose>
+  </macro>
   <macro name="event">
     <choose>
-      <if variable="container-title" match="none">
+      <if type="speech" variable="container-title" match="none">
         <choose>
-          <if variable="event">
+          <if variable="event event-title" match="any">
             <choose>
               <if variable="genre" match="none">
                 <group delimiter=" ">
                   <text term="presented at" text-case="capitalize-first"/>
-                  <text variable="event"/>
+                  <text macro="event-title"/>
                 </group>
               </if>
               <else>
                 <group delimiter=" ">
                   <text variable="genre" text-case="capitalize-first"/>
                   <text term="presented at"/>
-                  <text variable="event"/>
+                  <text macro="event-title"/>
                 </group>
               </else>
             </choose>
@@ -369,7 +389,7 @@
         <text variable="container-title" font-style="italic" text-case="title"/>
       </if>
       <else-if type="speech" match="any">
-        <text variable="event-title" font-style="italic" prefix=", "/>
+        <text macro="event-title" font-style="italic" prefix=", "/>
       </else-if>
       <else-if type="bill legal_case legislation" match="none">
         <text variable="container-title" font-style="italic"/>
